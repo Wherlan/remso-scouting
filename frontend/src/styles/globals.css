@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;700&family=Sora:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #080B12;
+  --bg-surface: #111827;
+  --bg-elevated: #1A2236;
+  --bg-overlay: #243048;
+  --border-subtle: #1F2D45;
+  --border-default: #2D3F5C;
+  --text-primary: #E2EAF4;
+  --text-secondary: #7A90B0;
+  --text-tertiary: #4A607A;
+  --hunters: #EF4444;
+  --dominators: #3B82F6;
+  --counters: #F59E0B;
+  --fortress: #6B7280;
+  --warriors: #10B981;
+  --chameleons: #8B5CF6;
+  --positive: #22C55E;
+  --negative: #EF4444;
+  --drift-warning: #F59E0B;
+  --interactive: #38BDF8;
+  --shot-goal: #22C55E;
+  --shot-saved: #3B82F6;
+  --shot-missed: #EF4444;
+  --shot-blocked: #F59E0B;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-surface); }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+.pitch-surface { fill: #0d1f18; }
+.pitch-line { stroke: #2d5a40; stroke-width: 1.5; fill: none; }
+.pitch-goal { stroke: #3d7a58; stroke-width: 2; fill: #0a1a12; }
+
+.glow-red { box-shadow: 0 0 20px rgba(239,68,68,0.2); }
+.glow-blue { box-shadow: 0 0 20px rgba(59,130,246,0.2); }
+
+.glass-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-overlay) 50%, var(--bg-elevated) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }

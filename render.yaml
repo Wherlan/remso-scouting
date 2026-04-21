@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: remso-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed_data.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # You paste your Supabase URL here in Render dashboard
+      - key: ADMIN_SECRET
+        generateValue: true  # Render auto-generates a secret token
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  - type: web
+    name: remso-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

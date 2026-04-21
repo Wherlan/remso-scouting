@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+.env.local
+venv/
+*.db
+.DS_Store
+*.log

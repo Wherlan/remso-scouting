@@ -1,0 +1,123 @@
+"""
+REMSO Scouting — Core archetype definitions and tactical DNA axes.
+"""
+
+ARCHETYPES = {
+    "GEGENPRESSER": {
+        "id": "GEGENPRESSER",
+        "label": "The Hunters",
+        "icon": "⚡",
+        "color": "#EF4444",
+        "tagline": "They never stop running. Win the ball back in seconds.",
+        "fan_description": "Think Liverpool under Klopp. The moment they lose the ball, the whole team sprints to win it back — usually right where the opponent is. Exhausting to play against.",
+        "examples": ["Liverpool (Klopp)", "Bayer Leverkusen", "Brighton"],
+        "high_axes": ["press_intensity", "press_height", "transition_speed"],
+        "low_axes": ["possession_dominance"],
+    },
+    "POSSESSION_CONTROLLER": {
+        "id": "POSSESSION_CONTROLLER",
+        "label": "The Dominators",
+        "icon": "🔵",
+        "color": "#3B82F6",
+        "tagline": "They suffocate you with the ball. You never get a touch.",
+        "fan_description": "Think Guardiola's City or peak Barcelona. They keep the ball for so long that the opponent gets frustrated and starts making mistakes. Football as chess.",
+        "examples": ["Man City", "Barcelona", "Arsenal"],
+        "high_axes": ["possession_dominance", "press_height"],
+        "low_axes": ["directness", "transition_speed"],
+    },
+    "DIRECT_COUNTER": {
+        "id": "DIRECT_COUNTER",
+        "label": "The Counter-Punchers",
+        "icon": "🎯",
+        "color": "#F59E0B",
+        "tagline": "Let you have the ball. Then hit you on the break.",
+        "fan_description": "Think Atletico Madrid or early Mourinho teams. They sit deep, absorb pressure, then suddenly — one pass, two touches, goal. Devastating when it works.",
+        "examples": ["Atletico Madrid", "Leicester City (2016)", "Real Madrid"],
+        "high_axes": ["directness", "transition_speed"],
+        "low_axes": ["possession_dominance", "press_intensity"],
+    },
+    "LOW_BLOCK_DEFENSIVE": {
+        "id": "LOW_BLOCK_DEFENSIVE",
+        "label": "The Fortress",
+        "icon": "🛡️",
+        "color": "#6B7280",
+        "tagline": "Incredibly hard to break down. Dangerous from dead balls.",
+        "fan_description": "Think Burnley or Allardyce teams. Everyone behind the ball. 11 men defending. Your best chance of scoring? A set piece.",
+        "examples": ["Burnley", "Crystal Palace (Allardyce)", "Udinese"],
+        "high_axes": ["set_piece_reliance", "defensive_line_height"],
+        "low_axes": ["press_height", "possession_dominance"],
+    },
+    "WIDE_AND_DIRECT": {
+        "id": "WIDE_AND_DIRECT",
+        "label": "The Wing Warriors",
+        "icon": "↔️",
+        "color": "#10B981",
+        "tagline": "Stretch the pitch. Cross early. Win in the air.",
+        "fan_description": "Think old-school Wolves or West Ham. Wide players drive down the flanks and whip crosses in. Physical, direct, and dangerous at set pieces.",
+        "examples": ["Wolves (Nuno era)", "West Ham", "Fiorentina"],
+        "high_axes": ["width_of_attack", "directness", "set_piece_reliance"],
+        "low_axes": ["possession_dominance"],
+    },
+    "HYBRID_ADAPTIVE": {
+        "id": "HYBRID_ADAPTIVE",
+        "label": "The Chameleons",
+        "icon": "🔄",
+        "color": "#8B5CF6",
+        "tagline": "No fixed identity. They become whoever they need to be.",
+        "fan_description": "The trickiest teams to analyse — they shift shape based on the opponent, the score, the manager's game plan. Real Madrid are the best example. Hard to pin down.",
+        "examples": ["Real Madrid", "PSG", "Bayern Munich"],
+        "high_axes": [],
+        "low_axes": [],
+    },
+}
+
+AXES = {
+    "press_intensity": {
+        "label": "How Hard They Press",
+        "description": "Do they chase the ball all over the pitch?",
+        "fbref_source": "misc",
+        "fbref_col": "Pressures",
+    },
+    "press_height": {
+        "label": "Where They Win It Back",
+        "description": "High up the pitch or deep in their own half?",
+        "fbref_source": "misc",
+        "fbref_col": "Press%",
+    },
+    "possession_dominance": {
+        "label": "Do They Keep the Ball?",
+        "description": "Are they the ones in control of the game?",
+        "fbref_source": "possession",
+        "fbref_col": "Poss",
+    },
+    "directness": {
+        "label": "Long Ball or Short?",
+        "description": "Do they play quickly forward or build patiently?",
+        "fbref_source": "passing",
+        "fbref_col": "AvgLen",
+    },
+    "width_of_attack": {
+        "label": "Wide or Central?",
+        "description": "Do they stretch the pitch with wingers?",
+        "fbref_source": "passing",
+        "fbref_col": "Crs",
+    },
+    "transition_speed": {
+        "label": "Fast on the Counter?",
+        "description": "How quickly do they go from defence to attack?",
+        "fbref_source": "possession",
+        "fbref_col": "PrgC",
+    },
+    "defensive_line_height": {
+        "label": "How High Is Their Line?",
+        "description": "Do they push up and risk being caught behind?",
+        "fbref_source": "defense",
+        "fbref_col": "Press%",
+    },
+    "set_piece_reliance": {
+        "label": "Set Piece Specialists?",
+        "description": "Do they score a lot from corners and free kicks?",
+        "fbref_source": "misc",
+        "fbref_col": "xG_setpiece",
+    },
+}
