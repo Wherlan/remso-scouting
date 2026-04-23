@@ -1,16 +1,34 @@
 """REMSO Scouting — FastAPI application."""
+from dotenv import load_dotenv
+load_dotenv()  # must be first — loads .env before anything reads os.environ
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from db.database import init_db, USE_POSTGRES, _rows
+from db.database import init_db, USE_POSTGRES, _rows, _row
 from routers import teams, clash, archetypes, fixtures, drift, shots, heatmap, landscape
 from routers.admin import router as admin_router
+
+
+def _auto_seed_if_empty():
+    """Seed the database on first boot if teams table is empty."""
+    try:
+        result = _row("SELECT COUNT(*) as c FROM teams")
+        count = result.get("c") or result.get("count") or 0
+        if int(count) == 0:
+            print("==> Database is empty, running seed_data.py...")
+            import seed_data
+            seed_data.seed()
+            print("==> Auto-seed complete.")
+    except Exception as e:
+        print(f"==> Auto-seed check failed: {e}")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    _auto_seed_if_empty()
     yield
 
 
@@ -39,5 +57,7 @@ def health():
 @app.get("/api/search")
 def search(q: str):
     like_op = "ILIKE" if USE_POSTGRES else "LIKE"
-    return _rows(f"SELECT id,name,slug,league,archetype,badge_url FROM teams WHERE name {like_op} %s LIMIT 8",
-                 (f"%{q}%",))
+    return _rows(
+        f"SELECT id,name,slug,league,archetype,badge_url FROM teams WHERE name {like_op} %s LIMIT 8",
+        (f"%{q}%",)
+    )

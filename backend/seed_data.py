@@ -7,6 +7,11 @@ import sys, os, json, random
 from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 from db.database import (init_db, upsert_team, upsert_team_dna, insert_gameweek_vector,
                           insert_manager_era, insert_historical_clash, _rows, _run)
