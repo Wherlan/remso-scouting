@@ -1,6 +1,11 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api', timeout: 15000 })
+// In production the frontend is served from a different domain to the backend.
+// Set VITE_API_URL in your frontend environment on Render/Vercel.
+// Locally the vite proxy handles /api → localhost:8000 automatically.
+const BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api'
+
+const api = axios.create({ baseURL: BASE, timeout: 15000 })
 
 export const fetchTeam = (slug) => api.get(`/team/${slug}`).then(r => r.data)
 export const fetchTimeline = (slug) => api.get(`/team/${slug}/timeline`).then(r => r.data)

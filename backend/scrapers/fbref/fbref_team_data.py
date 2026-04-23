@@ -2,7 +2,9 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 import re
-from fake_useragent import UserAgent
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scraping-countermeasures"))
+from user_agent_rotation import get_random_user_agent
 from io import StringIO
 
 
@@ -20,8 +22,8 @@ def load_fbref_team_data(page_url):
     """
     try:
         # Generate a random user agent (to avoid blocking)
-        ua = UserAgent()
-        headers = {"User-Agent": ua.random}
+        
+        headers = {"User-Agent": get_random_user_agent()}
 
         # response = requests.get(page_url) # Without user agent would get blocked
 

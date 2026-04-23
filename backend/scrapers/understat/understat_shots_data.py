@@ -3,7 +3,9 @@ import requests
 from bs4 import BeautifulSoup
 import re
 import json
-from fake_useragent import UserAgent
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scraping-countermeasures"))
+from user_agent_rotation import get_random_user_agent
 
 
 def load_understat_shots_data(player_url):
@@ -19,10 +21,10 @@ def load_understat_shots_data(player_url):
     """
     try:
         # Initialize UserAgent object
-        ua = UserAgent()
+        
 
         # Set up headers with random user agent
-        headers = {"User-Agent": ua.random}
+        headers = {"User-Agent": get_random_user_agent()}
 
         # Send GET request to the URL with headers
         response = requests.get(player_url, headers=headers)

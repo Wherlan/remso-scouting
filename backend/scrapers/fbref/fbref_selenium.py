@@ -7,7 +7,9 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from io import StringIO
-from fake_useragent import UserAgent
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scraping-countermeasures"))
+from user_agent_rotation import get_random_user_agent
 from utils.driver import get_driver
 
 
@@ -40,8 +42,8 @@ def load_fbref_player_data_with_selenium(page_url):
 
     # First try with requests and BeautifulSoup
     try:
-        ua = UserAgent()
-        headers = {"User-Agent": ua.random}
+        
+        headers = {"User-Agent": get_random_user_agent()}
 
         print("Trying to load data with requests...")
         response = requests.get(page_url, headers=headers)

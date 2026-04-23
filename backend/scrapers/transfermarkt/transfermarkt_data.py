@@ -1,7 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
 import re
-from fake_useragent import UserAgent
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scraping-countermeasures"))
+from user_agent_rotation import get_random_user_agent
 
 
 def get_transfermarkt_player_info(player_url):
@@ -15,7 +17,7 @@ def get_transfermarkt_player_info(player_url):
     dict: Dictionary containing player information
     """
     try:
-        response = requests.get(player_url, headers={"User-Agent": UserAgent().random})
+        response = requests.get(player_url, headers={"User-Agent": get_random_user_agent()})
         response.raise_for_status()
 
         soup = BeautifulSoup(response.content, "html.parser")

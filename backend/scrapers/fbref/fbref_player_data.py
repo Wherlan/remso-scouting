@@ -1,6 +1,8 @@
 import pandas as pd
 import requests
-from fake_useragent import UserAgent
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scraping-countermeasures"))
+from user_agent_rotation import get_random_user_agent
 
 
 def load_fbref_player_data(page_url, table_index=0):
@@ -16,8 +18,8 @@ def load_fbref_player_data(page_url, table_index=0):
     """
     try:
         # Use fake user agent to mimic a real browser request
-        ua = UserAgent()
-        headers = {"User-Agent": ua.random}
+        
+        headers = {"User-Agent": get_random_user_agent()}
 
         # Make a GET request to the page URL
         response = requests.get(page_url, headers=headers)

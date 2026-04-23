@@ -1,79 +1,56 @@
 """
 REMSO Scouting — Scraper Bridge
-Central interface wrapping all 5 scraper modules with rate limiting.
+Central interface to all scrapers with rate limiting and safe fallbacks.
 """
-import sys
-import os
-import time
-import random
+import sys, os, time, random
 from typing import Optional
 
-# Add scrapers root to path
-SCRAPERS_DIR = os.path.join(os.path.dirname(__file__), '..', 'scrapers')
-sys.path.insert(0, SCRAPERS_DIR)
-sys.path.insert(0, os.path.join(SCRAPERS_DIR, 'fbref'))
-sys.path.insert(0, os.path.join(SCRAPERS_DIR, 'sofascore'))
-sys.path.insert(0, os.path.join(SCRAPERS_DIR, 'transfermarkt'))
-sys.path.insert(0, os.path.join(SCRAPERS_DIR, 'understat'))
-sys.path.insert(0, os.path.join(SCRAPERS_DIR, 'whoscored'))
+# Add scrapers dir to path
+_SCRAPERS = os.path.join(os.path.dirname(__file__), '..', 'scrapers')
+_CC = os.path.join(_SCRAPERS, 'scraping-countermeasures')
+sys.path.insert(0, _SCRAPERS)
+sys.path.insert(0, _CC)
 
-# Use local rate limiter shim (avoids hyphen import issues)
-from services.rate_limiter import RateLimiter
+try:
+    from rate_limiter import RateLimiter
+except ImportError:
+    class RateLimiter:
+        def wait_if_needed(self): pass
 
 _limiter = RateLimiter(max_requests=8, time_window=60)
 
-def _safe_delay():
+def _delay():
     time.sleep(random.uniform(1.5, 3.5))
 
-# Lazy imports — only fail at call time, not at startup
-def _try_import(module, func):
+def _safe_import(module_path, func_name):
     try:
-        mod = __import__(module)
-        return getattr(mod, func)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mod", module_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return getattr(mod, func_name, None)
     except Exception:
         return None
 
 def get_fbref_team_data(url: str) -> dict:
-    _limiter.wait_if_needed(); _safe_delay()
-    fn = _try_import('fbref_team_data', 'load_fbref_team_data')
+    _limiter.wait_if_needed()
+    _delay()
+    fn = _safe_import(os.path.join(_SCRAPERS, 'fbref', 'fbref_team_data.py'), 'load_fbref_team_data')
     return fn(url) if fn else {}
 
-def get_sofascore_average_positions(match_id: str) -> Optional[dict]:
-    _limiter.wait_if_needed(); _safe_delay()
-    try:
-        from sofascore_endpoints import SofaScoreAPI
-        api = SofaScoreAPI()
-        return api.get_average_positions(match_id)
-    except Exception:
-        return None
-
-def get_sofascore_lineups(match_id: str) -> Optional[dict]:
-    _limiter.wait_if_needed(); _safe_delay()
-    try:
-        from sofascore_endpoints import SofaScoreAPI
-        api = SofaScoreAPI()
-        return api.get_lineups(match_id)
-    except Exception:
-        return None
+def get_sofascore_average_positions(match_id: str):
+    _limiter.wait_if_needed()
+    _delay()
+    fn = _safe_import(os.path.join(_SCRAPERS, 'sofascore', 'sofascore_endpoints.py'), 'SofaScoreAPI')
+    if fn:
+        try:
+            return fn().get_average_positions(match_id)
+        except Exception:
+            pass
+    return None
 
 def get_understat_player_shots(player_url: str):
-    _limiter.wait_if_needed(); _safe_delay()
-    fn = _try_import('understat_shots_data', 'load_understat_shots_data')
+    _limiter.wait_if_needed()
+    _delay()
+    fn = _safe_import(os.path.join(_SCRAPERS, 'understat', 'understat_shots_data.py'), 'load_understat_shots_data')
     return fn(player_url) if fn else None
-
-def get_whoscored_events(match_url: str):
-    _limiter.wait_if_needed(); _safe_delay()
-    fn = _try_import('whoscored_events_data', 'load_whoscored_events_data')
-    return fn(match_url) if fn else None
-
-def get_transfermarkt_info(url: str) -> dict:
-    _limiter.wait_if_needed(); _safe_delay()
-    fn = _try_import('transfermarkt_data', 'get_transfermarkt_player_info')
-    return fn(url) if fn else {}
-
-def parse_sofascore_positions(raw_data: dict) -> tuple:
-    try:
-        from sofascore_json import load_sofascore_json
-        return load_sofascore_json(raw_data)
-    except Exception:
-        return None, None, None
